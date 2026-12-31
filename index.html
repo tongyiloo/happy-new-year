@@ -1156,7 +1156,7 @@ let W=0,H=0,DPR=1,view=null,clock=0,A0=null,B0=null,B1=null,D0=null,D1=null,AM=n
 /* where the camera is and what it can see at a moment of the show */
 const eye=(t,k=cam(t))=>{let fx,fy;if(W>H*1.05){fy=Math.tan(k[7]*Math.PI/360);fx=fy*W/H}else{fx=Math.tan(k[6]*Math.PI/360);fy=fx*H/W}const p=mix(Math.atan(k[5]*fy*(W>H*1.05?1.02:.86)),k[9],cl(k[8])),cp=Math.cos(p),b=[-Math.sin(k[4])*cp,-Math.sin(p),Math.cos(k[4])*cp],r=[Math.cos(k[4]),0,Math.sin(k[4])];return{C:[k[1],k[2],-k[3]],fx,fy,b,r,up:crs(b,r),h:k[4]}};
 const at=(v,x,y,D,lo=30)=>{const X=x*Math.min(v.fx,v.fy*1.25)*D,Y=y*v.fy*D;return[0,1,2].map(i=>{const q=v.C[i]+v.r[i]*X+v.up[i]*Y-v.b[i]*D;return i==1?Math.max(q,lo):q})};
-const MIDNIGHT=[[-36.8,174.7],[-33.9,151.2],[-37.8,145],[35.7,139.7],[37.5,127],[34.7,135.5],[31.2,121.5],[39.9,116.4],[25,121.5],[22.4,114.1],[14.6,121],[1.29,103.85],[23.1,113.3],[30.6,104.1],[-6.2,106.8],[3.1,101.7],[21,105.8],[13.7,100.5],[10.8,106.7],[16.8,96.2],[23.8,90.4],[22.6,88.4],[13.1,80.3],[28.6,77.2],[19.1,72.9],[24.9,67],[25.2,55.3]].flatMap(([a,b],i)=>{const n=geo(a,b),e={o:[n[0]*RE,(n[1]-1)*RE,n[2]*RE],c:[YG,WG,ROSE1,YG,TEAL][i%5][0]};/* one after another as midnight travels, then all of them together */return[{...e,t:129.5+i*.42+(i*7%5)*.12},{...e,t:143+hf(i)*.55,big:3.6e5}]});let far2=[];
+const MIDNIGHT=[[-36.8,174.7],[-33.9,151.2],[-37.8,145],[35.7,139.7],[37.5,127],[34.7,135.5],[31.2,121.5],[39.9,116.4],[25,121.5],[22.4,114.1],[14.6,121],[1.29,103.85],[23.1,113.3],[30.6,104.1],[-6.2,106.8],[3.1,101.7],[21,105.8],[13.7,100.5],[10.8,106.7],[16.8,96.2],[23.8,90.4],[22.6,88.4],[13.1,80.3],[28.6,77.2],[19.1,72.9],[24.9,67],[25.2,55.3]].flatMap(([a,b],i)=>{const n=geo(a,b),e={o:[n[0]*RE,(n[1]-1)*RE,n[2]*RE],c:[YG,WG,ROSE1,YG,TEAL][i%5][0]};/* one after another as midnight travels, then all of them together */return[{...e,t:129.5+i*.42+(i*7%5)*.12},{...e,t:143+hf(i)*.55,big:3.6e5}]});let far2=[];/* the film can wait at the Earth while somebody writes: the view rests, the lights go on */let stay=false,late=0;
 let SHOW=[],SHAPES=[],CLK=null;
 /* film time is not even: it eases into slow motion where the camera goes through the light, and where the sky opens for the last time */
 const SLOW=[...THROUGH.map(e=>[e[0],1.7,.45]),[86.4,2.0,.38],[100.6,2.3,.48]],tempo=t=>{let r=1;for(const [c,w,a] of SLOW){const x=Math.abs(t-c)/w;if(x<1)r-=a*.5*(1+Math.cos(x*Math.PI))}return r};
@@ -1280,7 +1280,7 @@ const draw=t=>{rw=Math.max(8,Math.round(A0.w*sc));rh=Math.max(8,Math.round(A0.h*
   gl.disable(gl.BLEND);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,2);if(alt<6e4){common(sol,0);drawSol(SEE)}gl.disable(gl.POLYGON_OFFSET_FILL);/* on the way up they melt into the glowing map before they grow too small to hold still */const fz=1-ss(2200,4600,alt);if(fz>0&&!OFF.includes('b')){if(fz<1)gl.enable(gl.BLEND);gl.depthMask(true);beyond(0,fz);gl.depthMask(false)}
   gl.enable(gl.BLEND);greet();lights(0);dial(0);if(alt<7e3&&!OFF.includes('b')){common(rdl,0);gl.uniform1f(rdl.u.hi,1-ss(2e3,7e3,alt));gl.bindVertexArray(FAR.L.v);gl.drawArrays(gl.POINTS,0,FAR.L.n);if(alt<3200){common(car,0);gl.uniform1f(car.u.hi,1-ss(1300,3200,alt));gl.bindVertexArray(FAR.W.v);gl.drawArrays(gl.POINTS,0,FAR.W.n)}}const bm=on_(t);if(bm>.004&&alt<900)beams(bm);if(t<ZERO+.5){gl.disable(gl.DEPTH_TEST);gl.useProgram(dim.p);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(dim.u.veil,mix(.70,.34,cl((t-ZERO+5)/5))*(1-ss(ZERO-.05,ZERO+.45,t)));gl.bindVertexArray(vNone);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.blendFunc(gl.ONE,gl.ONE);gl.enable(gl.DEPTH_TEST)}fire(0);gl.disable(gl.DEPTH_TEST);
-  if(alt>3e6||alt>1500&&far2.length){common(spk,0);gl.bindVertexArray(vSpk);for(const e of[...(alt>3e6?MIDNIGHT:[]).map(e=>({...e,a:t-e.t})),...far2.map(e=>({...e,a:clock-e.t}))])if(e.a>0&&e.a<3.6){gl.uniform3fv(spk.u.O,e.o);gl.uniform3fv(spk.u.c1,e.c);gl.uniform1f(spk.u.age,e.a);gl.uniform1f(spk.u.rad,(e.big||2.3e5)*alt/1.2e7);gl.drawArrays(gl.POINTS,0,308)}}
+  if(alt>3e6||alt>1500&&far2.length){common(spk,0);gl.bindVertexArray(vSpk);for(const e of[...(alt>3e6?MIDNIGHT:[]).map(e=>({...e,a:t+late-e.t})),...far2.map(e=>({...e,a:clock-e.t}))])if(e.a>0&&e.a<3.6){gl.uniform3fv(spk.u.O,e.o);gl.uniform3fv(spk.u.c1,e.c);gl.uniform1f(spk.u.age,e.a);gl.uniform1f(spk.u.rad,(e.big||2.3e5)*alt/1.2e7);gl.drawArrays(gl.POINTS,0,308)}}
   if(alt>1300&&alt<1.2e5){gl.useProgram(cloud.p);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniformMatrix3fv(cloud.u.A,false,[...r,...up,...b]);gl.uniform2f(cloud.u.Q,fx,fy);gl.uniform3fv(cloud.u.C,C);gl.uniform1f(cloud.u.T,clock);gl.uniform1f(cloud.u.on,ss(1300,2200,alt)*(1-ss(2.5e4,1.1e5,alt)));gl.bindVertexArray(vNone);gl.drawArrays(gl.TRIANGLES,0,3);gl.blendFunc(gl.ONE,gl.ONE)}
   gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.bindVertexArray(vNone);
   if(AM){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,AM.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,A0.f);gl.blitFramebuffer(0,0,rw,rh,0,0,rw,rh,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
@@ -1316,7 +1316,7 @@ addEventListener('keydown',e=>{if(e.key!='f'&&e.key!='F'||e.metaKey||e.ctrlKey||
 const meter=raw=>{fpsN++;fpsT+=raw;fpsW=Math.max(fpsW,raw);if(fpsT<1)return;fpsE.textContent=`${Math.round(fpsN/fpsT)} fps · longest ${Math.round(fpsW*1000)} ms · sharpness ${Math.round(sc*100)}% · sound ${soundIs()}`;fpsN=fpsT=fpsW=0};
 const tick=n=>{requestAnimationFrame(tick);rhythm(n);const raw=(n-last)/1000;if(raw<soon())return;last=n;
   if(!run){if(raw>.2||!view)draw(t);else last=n-raw*1000;return}
-  if(raw<.5){step+=(cl(raw,.004,.06)-step)*.10;const s=step+cl(debt,-.0015,.0015);debt=cl(debt+raw-s,-.3,.3);{/* a quick click leaves the film alone; only a finger that stays slows it */let w=1;if(t>ZERO)for(const f of down_.values())if(f.ink||clock-f.t>.25)w=.35;flow+=(w-flow)*(1-Math.exp(-s*(w<flow?4:1.6)))}t+=s*flow*tempo(t);clock+=s;if(t>=TOTAL){t=-INTRO;top_=Math.min(1,top_*1.03)}pace(raw);goal=Math.max(FLOOR,plan(t+1.5)*trim);sc+=cl(goal-sc,calm>0?-.012:-.004,.004)}
+  if(raw<.5){step+=(cl(raw,.004,.06)-step)*.10;const s=step+cl(debt,-.0015,.0015);debt=cl(debt+raw-s,-.3,.3);{/* a quick click leaves the film alone; only a finger that stays slows it */let w=1;if(t>ZERO)for(const f of down_.values())if(f.ink||clock-f.t>.25)w=.35;if(stay)w=0;flow+=(w-flow)*(1-Math.exp(-s*(w<flow?4:1.6)))}t+=s*flow*tempo(t);if(stay)late+=s*(1-flow);clock+=s;if(t>=TOTAL){t=-INTRO;late=0;top_=Math.min(1,top_*1.03)}pace(raw);goal=Math.max(FLOOR,plan(t+1.5)*trim);sc+=cl(goal-sc,calm>0?-.012:-.004,.004)}
   draw(t);hear();if(fpsE)meter(raw)};
 /* before the first frame: use every part of the film once, so nothing has to be prepared mid-flight, and see how heavy each part is on this screen */
 const warm=()=>{const px=new Uint8Array(4),run1=(T,k)=>{sc=k;t=clock=T;const a=performance.now();draw(T);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-a},prime=()=>{for(const T of[-7,-3,1,3,23,32,48,63,72,79,86,92,97,102,110,111.2,118,126,141])run1(T,.2)};
@@ -1370,9 +1370,9 @@ const cues=()=>{const Q=[];let j=0;for(const e of SHOW){if(e.mu)continue;/* foun
   return Q.sort((a,b)=>a[0]-b[0])};
 let CUE=null,cueOf=null,hz_=-1e9;const AHEAD=.10;
 const hear=()=>{if(!AU||ac.state!='running'||!view)return;pulse();const now=ac.currentTime;if(cueOf!==SHOW){CUE=cues();cueOf=SHOW}if(first)hello();
-  const lv=1-ss(500,5200,view.alt),h=t+AHEAD;AU.lo.frequency.setTargetAtTime(mix(9000,900,ss(260,4200,view.alt)),now,.2);
+  const lv=1-ss(500,5200,view.alt),h=t+late+AHEAD;AU.lo.frequency.setTargetAtTime(mix(9000,900,ss(260,4200,view.alt)),now,.2);
   /* a step back or a long gap means the film was moved, not played: say nothing, carry on from here */
-  if(h>=hz_&&h-hz_<.6)for(const [T,f] of CUE)if(T>hz_&&T<=h)f(AU,now+Math.max(0,T-t)/Math.max(flow*tempo(t),.2),lv);hz_=h};
+  if(h>=hz_&&h-hz_<.6)for(const [T,f] of CUE)if(T>hz_&&T<=h)f(AU,now+Math.max(0,T-t-late)/Math.max(stay?1:flow*tempo(t),.2),lv);hz_=h};
 /* what a finger lets go of */
 const mineHeard=e=>{/* the hand expects its answer at once: only a hint of the distance is left */if(AU&&ac.state=='running'&&view)heard(AU,e,ac.currentTime+.005+LAG(e.o)*.15,.9)},mineHigh=()=>{if(AU&&ac.state=='running')AU.play('s'+(turn.s=(turn.s+1)%3),ac.currentTime+.01,.12,1.2,0,1400)};
 let tag=null,first=false,stuck=0,touched=false,away=false,dead=false,tick_=0,tickAt=0,seen_=0;
@@ -1404,8 +1404,66 @@ const early=()=>{if(apple||ac||document.hidden||!run)return;wakeSound();const a=
 /* some apps let a page speak at once */
 document.addEventListener('WeixinJSBridgeReady',wakeSound);
 
-let rz=0;const go=()=>{fit();warm();/* every sound is ready before the count begins, so making them never gets in the way of a picture */while(BAKE());CUE=cues();cueOf=SHOW;if(!run){t=clock=81}addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(fit,180)});requestAnimationFrame(n=>{last=n;draw(t);tick(n+20);early()})};
-window.__bay={reset(f){t=-INTRO;lates=row_=eased=fell=calm=0;brisk=false;clock=0;gate=.0105;sum=cnt=prev=tries=up=0;wait=1;trim=top_=1;slow_=.0180;if(f)COST=HEAVY.map(T=>[T,f(T)]);goal=sc=Math.max(FLOOR,plan(t))},hear,tempo,desk,cues,get AU(){return AU},get ac(){return ac},baked:()=>Object.keys(WAVS),snd:n=>WAVS[n],wav:n=>WAVS[n],sim(T){const E=eye(T),k=cam(T);view={...E,C:[E.C[0],k[2]*Math.exp(rise(T)),E.C[2]],alt:k[2]*Math.exp(rise(T))};return view.alt},shx(v){SHX=v},off(v){OFF=v},show(){return[SHOW.filter(e=>e.t>102.7&&e.g==1.6).length,SHOW.filter(e=>e.mid).length]},wrap(v){lap=+v},aa(v){dropM(AM);AM=null;if(v){ms4=true;AM=multi(cv.width,cv.height)}},seek(T){t=clock=T},cam,solid,shot(T,c=T,k=1){sc=goal=k;run=false;t=T;clock=c;draw(t);gl.finish()},info:()=>({HDR,city:vCity.n,hero:vHero.n,tris:nSol/3,t,clock,TOTAL,flow,mine:mine.length,drawn:drawn.map(d=>d.n||0),shells:SHOW.length,sc,goal,gate,trim,cost:COST,step,smooth:!!AM})};
+let rz=0;const go=()=>{fit();warm();/* every sound is ready before the count begins, so making them never gets in the way of a picture */while(BAKE());CUE=cues();cueOf=SHOW;if(!run){t=clock=81}addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!stay)fit()},180)});requestAnimationFrame(n=>{last=n;draw(t);tick(n+20);early()})};
+window.__bay={get t(){return t},stay(v){stay=v;/* a phone's keyboard must not squeeze the picture */cv.style.height=v?H+'px':'';if(!v)setTimeout(fit,400)},wish(){const n=geo(1.29,103.85);far2=far2.slice(-8);mineHigh();far2.push({t:clock-.05,o:[n[0]*RE,(n[1]-1)*RE,n[2]*RE],big:6.5e5,c:YG[0]})},reset(f){t=-INTRO;lates=row_=eased=fell=calm=0;brisk=false;clock=0;gate=.0105;sum=cnt=prev=tries=up=0;wait=1;trim=top_=1;slow_=.0180;if(f)COST=HEAVY.map(T=>[T,f(T)]);goal=sc=Math.max(FLOOR,plan(t))},hear,tempo,desk,cues,get AU(){return AU},get ac(){return ac},baked:()=>Object.keys(WAVS),snd:n=>WAVS[n],wav:n=>WAVS[n],sim(T){const E=eye(T),k=cam(T);view={...E,C:[E.C[0],k[2]*Math.exp(rise(T)),E.C[2]],alt:k[2]*Math.exp(rise(T))};return view.alt},shx(v){SHX=v},off(v){OFF=v},show(){return[SHOW.filter(e=>e.t>102.7&&e.g==1.6).length,SHOW.filter(e=>e.mid).length]},wrap(v){lap=+v},aa(v){dropM(AM);AM=null;if(v){ms4=true;AM=multi(cv.width,cv.height)}},seek(T){t=clock=T},cam,solid,shot(T,c=T,k=1){sc=goal=k;run=false;t=T;clock=c;draw(t);gl.finish()},info:()=>({HDR,city:vCity.n,hero:vHero.n,tris:nSol/3,t,clock,TOTAL,flow,mine:mine.length,drawn:drawn.map(d=>d.n||0),shells:SHOW.length,sc,goal,gate,trim,cost:COST,step,smooth:!!AM})};
 go();
 }
-</script></body></html>
+</script><style>
+#wf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.wi{position:absolute;max-width:min(250px,66vw);padding-left:20px;color:#ffeccf;font:400 16px/1.45 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;text-shadow:0 1px 8px rgba(0,0,0,.7);overflow-wrap:anywhere;opacity:0;animation:wi 8.4s cubic-bezier(.3,.1,.5,1) both}
+.wi::before{content:"";position:absolute;left:-9px;top:-3px;width:28px;height:28px;background:radial-gradient(circle,#fff3dc 0 9%,rgba(255,196,110,.55) 20%,rgba(255,170,80,.14) 48%,transparent 70%)}
+.wi small{display:block;font-size:13px;color:#e8bd86}
+@keyframes wi{0%{opacity:0;transform:translate3d(0,34px,0)}16%{opacity:1}76%{opacity:1}100%{opacity:0;transform:translate3d(0,-46px,0)}}
+#wo{position:fixed;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 22px;border:0;border-radius:99px;background:rgba(9,11,22,.62);color:#ffeccf;font:400 16px/1.2 system-ui,-apple-system,sans-serif;letter-spacing:.02em;cursor:pointer;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+#wo.on{opacity:1;visibility:visible}
+#wo:hover{background:rgba(30,28,38,.8)}
+#wp{position:fixed;right:28px;top:50%;width:348px;max-height:min(620px,calc(100% - 48px));display:flex;flex-direction:column;padding:22px;border-radius:18px;background:rgba(10,12,24,.97);color:#f1e9dc;font:400 15px/1.5 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif;opacity:0;visibility:hidden;transform:translate3d(18px,-50%,0);transition:opacity .35s,transform .35s,visibility .35s}
+#wp.on{opacity:1;visibility:visible;transform:translate3d(0,-50%,0)}
+#wp h2{margin:0 0 14px;font-size:19px;font-weight:500;color:#ffeccf}
+#wp label{display:block;margin:0 0 5px;font-size:13px;color:#c9bda9}
+#wp input,#wp textarea{width:100%;margin:0 0 12px;padding:10px 12px;border:1px solid rgba(255,226,180,.24);border-radius:10px;background:rgba(255,255,255,.06);color:#fff7ea;font:inherit;font-size:16px;resize:none;-webkit-user-select:text;user-select:text}
+#wp textarea{height:76px}
+#wp :focus-visible,#wo:focus-visible{outline:2px solid #ffcf8c;outline-offset:2px}
+.wr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#wp button{padding:10px 18px;border:0;border-radius:99px;font:inherit;cursor:pointer}
+#ws{background:#ffd9a0;color:#2a1a08;font-weight:500}#ws:disabled{opacity:.5;cursor:default}
+#wc{background:none;color:#d8ccb8}
+#wm{min-height:23px;margin:10px 0 0;font-size:14px;color:#ffcf8c}
+#wl{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:8px 0 0;padding:0;list-style:none}
+#wl li{padding:10px 0;border-top:1px solid rgba(255,226,180,.12);overflow-wrap:anywhere}
+#wl small{display:block;font-size:13px;color:#e8bd86}
+@media(max-width:700px){#wp{right:0;left:0;top:auto;bottom:0;width:auto;max-height:64%;padding:18px 18px max(16px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0;transform:translate3d(0,24px,0)}#wp.on{transform:none}}
+@media(prefers-reduced-motion:reduce){.wi{animation-name:wq}@keyframes wq{0%,100%{opacity:0}16%,80%{opacity:1}}}
+</style>
+<div id="wf" aria-hidden="true"></div>
+<button id="wo" type="button">Leave a wish</button>
+<section id="wp" role="dialog" aria-labelledby="wh" aria-hidden="true"><h2 id="wh">Leave a wish</h2>
+<form id="wq" novalidate><label for="wn">Your name</label><input id="wn" maxlength="24" autocomplete="given-name" enterkeyhint="next"><label for="wt">Your wish, up to 120 letters. Everyone can read it.</label><textarea id="wt" maxlength="120" enterkeyhint="send"></textarea>
+<div class="wr"><button id="wc" type="button">Back to the film</button><button id="ws" type="submit">Send wish</button></div></form><p id="wm" role="status"></p><ul id="wl" aria-label="Wishes from everyone"></ul></section>
+<script>
+/* ---------- wishes ----------
+   when the whole Earth is in view, words left by others rise beside it as small lights, and anyone may add one. until then nothing of this is seen */
+{const F={"projectId": "happy-new-year-5d7d6", "apiKey": "AIzaSyBSG4PogNCtlJwH67GLMcze9n7NxEOC1LY"},HOST=F.host||'https://firestore.googleapis.com',DB=`projects/${F.projectId}/databases/(default)/documents`,$=i=>document.getElementById(i),box=$('wf'),open=$('wo'),pan=$('wp'),nm=$('wn'),tx=$('wt'),send=$('ws'),msg=$('wm'),list=$('wl'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W=null,busy=false,tried=-1e9,at=0,lane=0,next=0,on=false,shown=false;
+const LINK=/https?:|www[.]|[.](com|net|org|io|cn|ru|xyz|link|top|info|shop|sg)\b/i,tidy=s=>s.replace(/\s+/g,' ').trim(),
+ call=(path,body)=>{const c=new AbortController(),k=setTimeout(()=>c.abort(),10000);return fetch(`${HOST}/v1/${DB}${path}?key=${encodeURIComponent(F.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(r.status)).finally(()=>clearTimeout(k))};
+/* asked for once, shortly before the Earth appears; if it cannot be reached the film simply goes on without */
+const load=()=>{if(busy||performance.now()-tried<60000)return;busy=true;tried=performance.now();call(':runQuery',{structuredQuery:{from:[{collectionId:'wishes'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:40}}).then(a=>{W=a.filter(x=>x.document).map(x=>{const f=x.document.fields;return{n:f.name.stringValue,t:f.text.stringValue}});at=0;fill()},()=>{}).finally(()=>{busy=false})};
+/* what people write is only ever shown as plain text */
+const words=(tag,w)=>{const e=document.createElement(tag),s=document.createElement('small');e.append(w.t);s.textContent=w.n;e.append(s);return e},fill=()=>{list.replaceChildren(...W.map(w=>words('li',w)))};
+/* beside the Earth where there is room, else above and below it; never behind the form */
+const room=()=>innerWidth/2-innerHeight*.49,rise=w=>{const e=words('div',w),s=room(),wide=s>=200,k=lane++,L=wide?(on?[[0,26],[0,60]]:[[0,24],[1,56],[0,64],[1,20]]):on?[[8,7],[24,19]]:[[8,8],[26,73],[32,18],[10,81]],[x,y]=L[k%L.length];e.className='wi';e.style.top=y+'%';if(wide){e.style.maxWidth=Math.min(250,s-44)+'px';e.style.left=(x?innerWidth-s+24:Math.max(24,s-290))+'px'}else e.style.left=x+'%';e.addEventListener('animationend',()=>e.remove());box.append(e)};
+const show=v=>{on=v;lane=0;__bay.stay(v);pan.classList.toggle('on',v);pan.setAttribute('aria-hidden',String(!v));if(v){if(matchMedia('(hover:hover)').matches)setTimeout(()=>nm.focus({preventScroll:true}),380)}else{document.activeElement&&document.activeElement.blur();msg.textContent=''}};
+open.onclick=()=>show(true);$('wc').onclick=()=>show(false);
+/* letters typed here are not the film's keys */
+pan.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape')show(false);if(e.key=='Enter'&&e.target==tx&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('wq').requestSubmit()}});
+let last=0;try{last=+localStorage.getItem('wishAt')||0}catch(_){}
+$('wq').onsubmit=e=>{e.preventDefault();if(send.disabled)return;const n=tidy(nm.value).slice(0,24)||'A friend',t=tidy(tx.value).slice(0,120);
+ if(!t){msg.textContent='Write a few words first.';tx.focus();return}if(LINK.test(n+' '+t)){msg.textContent='Please leave out web links.';return}if(Date.now()-last<15000){msg.textContent='One moment, then you can send another.';return}
+ send.disabled=true;msg.textContent='Sending…';const id=Array.from(crypto.getRandomValues(new Uint8Array(20)),v=>'abcdefghijklmnopqrstuvwxyz012345'[v&31]).join('');
+ call(':commit',{writes:[{update:{name:`${DB}/wishes/${id}`,fields:{name:{stringValue:n},text:{stringValue:t}}},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]}).then(()=>{last=Date.now();try{localStorage.setItem('wishAt',last)}catch(_){}const w={n,t};W=[w,...(W||[])];at=1;fill();list.scrollTop=0;tx.value='';msg.textContent='Your wish is up there now.';__bay.wish();rise(w);next=performance.now()+2400},()=>{msg.textContent='That did not send. Please try again.'}).finally(()=>{send.disabled=false})};
+let jump=location.hash=='#wishes';setInterval(()=>{const t=__bay.t,sky=calm||t>129.5&&t<145;if(calm||t>112&&t<145)load();/* a link that ends in #wishes goes straight to the Earth */if(jump&&t<0&&t>-10.4){jump=false;__bay.seek(134)}const v=!!W&&sky&&!on;if(v!==shown)open.classList.toggle('on',shown=v);
+ const now=performance.now();if(W&&W.length&&sky&&now>next&&!document.hidden&&box.childElementCount<Math.min(on?2:4,W.length)){next=now+(on?4400:2150);rise(W[at++%W.length])}},200);
+}
+</script>
+</body></html>
